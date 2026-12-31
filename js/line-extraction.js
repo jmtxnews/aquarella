@@ -1,21 +1,38 @@
-(function(){
-  window.AquarellaLines = function(source,detail,contrast){
-    const w=source.width,h=source.height,ctx=source.getContext("2d",{willReadFrequently:true});
-    const src=ctx.getImageData(0,0,w,h), out=ctx.createImageData(w,h), gray=new Float32Array(w*h);
-    for(let i=0;i<w*h;i++){const p=i*4;gray[i]=.299*src.data[p]+.587*src.data[p+1]+.114*src.data[p+2];}
-    const threshold= Math.max(22, 68-detail*7-contrast*3);
-    for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
-      const i=y*w+x;
-      const gx=-gray[i-w-1]+gray[i-w+1]-2*gray[i-1]+2*gray[i+1]-gray[i+w-1]+gray[i+w+1];
-      const gy=-gray[i-w-1]-2*gray[i-w]-gray[i-w+1]+gray[i+w-1]+2*gray[i+w]+gray[i+w+1];
-      let edge=Math.sqrt(gx*gx+gy*gy);
-      // A light threshold keeps the page clean while retaining meaningful contours.
-      const ink=edge>threshold?Math.min(225,Math.round((edge-threshold)*1.45+35)):0;
-      const p=i*4, paper=ink?Math.max(20,255-ink):255;
-      out.data[p]=paper;out.data[p+1]=paper;out.data[p+2]=paper;out.data[p+3]=255;
+/*
+ * GENERADOR 1 — LÍNIES
+ * Detecta canvis de llum amb un operador Sobel senzill.
+ * detail i contrast modifiquen el llindar: més detall = més línies.
+ */
+(function () {
+  window.AquarellaLines = function (source, detail, contrast) {
+    const width = source.width, height = source.height;
+    const context = source.getContext("2d", { willReadFrequently: true });
+    const input = context.getImageData(0, 0, width, height);
+    const output = context.createImageData(width, height);
+    const gray = new Float32Array(width * height);
+
+    for (let i = 0; i < width * height; i++) {
+      const p = i * 4;
+      gray[i] = 0.299 * input.data[p] + 0.587 * input.data[p + 1] + 0.114 * input.data[p + 2];
     }
-    for(let x=0;x<w;x++){for(const y of [0,h-1]){let p=(y*w+x)*4;out.data[p]=out.data[p+1]=out.data[p+2]=255;out.data[p+3]=255;}}
-    for(let y=0;y<h;y++){for(const x of [0,w-1]){let p=(y*w+x)*4;out.data[p]=out.data[p+1]=out.data[p+2]=255;out.data[p+3]=255;}}
-    const result=document.createElement("canvas");result.width=w;result.height=h;result.getContext("2d").putImageData(out,0,0);return result;
+
+    const threshold = Math.max(22, 68 - detail * 7 - contrast * 3);
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        const i = y * width + x;
+        const gx = -gray[i-width-1] + gray[i-width+1] - 2*gray[i-1] + 2*gray[i+1] - gray[i+width-1] + gray[i+width+1];
+        const gy = -gray[i-width-1] - 2*gray[i-width] - gray[i-width+1] + gray[i+width-1] + 2*gray[i+width] + gray[i+width+1];
+        const edge = Math.sqrt(gx * gx + gy * gy);
+        const ink = edge > threshold ? Math.min(225, Math.round((edge - threshold) * 1.45 + 35)) : 0;
+        const value = ink ? Math.max(20, 255 - ink) : 255;
+        const p = i * 4;
+        output.data[p] = output.data[p + 1] = output.data[p + 2] = value;
+        output.data[p + 3] = 255;
+      }
+    }
+    const result = document.createElement("canvas");
+    result.width = width; result.height = height;
+    result.getContext("2d").putImageData(output, 0, 0);
+    return result;
   };
 })();

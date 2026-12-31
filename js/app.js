@@ -1,61 +1,166 @@
-(function(){
-  const $=id=>document.getElementById(id);
-  const fileInput=$("fileInput"),drop=$("dropZone"),preview=$("preview"),empty=$("emptyState");
-  const generateBtn=$("generateBtn"),downloadBtn=$("downloadBtn"),detail=$("detail"),contrast=$("contrast");
-  let source=null, outputs={},active="lines",fileName="aquarella-guide";
-  const labels={lines:"Línies principals",values:"Esbós tonal · clar, mitjà i fosc",watercolor:"Guia d’aquarel·la · colors en tres valors"};
-  const descriptions={
-    lines:"Fes servir aquesta guia per a dibuixar els contorns principals sobre el paper.",
-    values:"Observa les tres masses de llum: reserva el blanc, construeix els tons mitjans i guarda els foscos per al final.",
-    watercolor:"Una referència de color suau i simplificada. Interpreta-la amb capes transparents i deixa respirar el blanc del paper."
+/*
+ * APLICACIÓ PRINCIPAL
+ * -------------------
+ * Connecta la interfície amb els generadors. La lògica de cada efecte està
+ * separada en el seu propi fitxer per a facilitar-ne la lectura i modificació.
+ */
+(function () {
+  const $ = id => document.getElementById(id);
+  const config = window.AQUARELLA_CONFIG;
+  const i18n = window.AquarellaI18n;
+
+  const fileInput = $("fileInput"), dropZone = $("dropZone");
+  const preview = $("preview"), emptyState = $("emptyState");
+  const generateButton = $("generateBtn"), downloadButton = $("downloadBtn");
+  const detail = $("detail"), contrast = $("contrast"), styleSelect = $("styleSelect");
+
+  let source = null;
+  let outputs = {};
+  let activeView = "lines";
+  let currentFileName = config.fileNamePrefix;
+
+  // Traduccions per a cada vista i nom de descàrrega.
+  const viewText = {
+    lines: { title: "lineCaption", description: "lineDescription", filename: "filenameLines" },
+    values: { title: "valueCaption", description: "valueDescription", filename: "filenameValues" },
+    watercolor: { title: "watercolorCaption", description: "naturalGuide", filename: "filenameWatercolor" }
   };
-  function updateRangeLabels(){
-    $("detailValue").textContent=["Molt senzill","Senzill","Equilibrat","Detallat","Molt detallat"][+detail.value-1];
-    $("contrastValue").textContent=["Molt suau","Suau","Mitjà","Marcat","Molt marcat"][+contrast.value-1];
+
+  function updateRangeLabels() {
+    const detailNames = ["verySimple", "simple", "balanced", "detailed", "veryDetailed"];
+    const detailKey = ["simple", "simple", "balanced", "detailed", "detailed"][Number(detail.value)-1];
+    $("detailValue").textContent = i18n.t(detailKey);
+    const contrastNames = ["verySoft", "soft", "medium", "strong", "veryStrong"];
+    $("contrastValue").textContent = i18n.t(["soft","soft","medium","strong","strong"][Number(contrast.value)-1]);
   }
-  detail.addEventListener("input",updateRangeLabels);contrast.addEventListener("input",updateRangeLabels);
-  function acceptFile(file){
-    AquarellaImageLoader.loadFile(file).then(img=>{
-      source=AquarellaImageLoader.toCanvas(img);
-      fileName=(file.name.replace(/\.[^.]+$/,"").replace(/[^a-z0-9-_]+/gi,"-")||"aquarella-guide");
-      $("fileMeta").textContent=`${file.name} · ${source.width} × ${source.height} px`;
-      generateBtn.disabled=false;$("status").textContent="Fotografia preparada";
-      generate();
-    }).catch(err=>{ $("fileMeta").textContent=err.message; });
+
+  function updateStyleDescription() {
+    const key = styleSelect.value === "natural" ? "naturalDescription" : "simplifiedDescription";
+    $("styleDescription").textContent = i18n.t(key);
   }
-  fileInput.addEventListener("change",e=>{if(e.target.files[0])acceptFile(e.target.files[0]);});
-  ["dragenter","dragover"].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add("dragging");}));
-  ["dragleave","drop"].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove("dragging");}));
-  drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)acceptFile(f);});
-  function generate(){
-    if(!source)return;
-    generateBtn.disabled=true;$("status").textContent="Generant…";
-    // Run after the UI updates so the user sees the processing state.
-    requestAnimationFrame(()=>{
-      try{
-        const d=+detail.value,c=+contrast.value;
-        outputs={lines:AquarellaLines(source,d,c),values:AquarellaSketch(source,d,c),watercolor:AquarellaWatercolor(source,d,c)};
-        $("status").textContent="Tres guies preparades";empty.hidden=true;preview.hidden=false;$("previewCaption").hidden=false;
-        show(active);
-      }catch(err){$("status").textContent="No s’ha pogut processar";$("fileMeta").textContent=err.message;}
-      finally{generateBtn.disabled=false;}
+
+  function updateDynamicTexts() {
+    updateRangeLabels();
+    updateStyleDescription();
+    if (outputs[activeView]) showView(activeView);
+  }
+
+  function acceptFile(file) {
+    AquarellaImageLoader.loadFile(file).then(image => {
+      source = AquarellaImageLoader.toCanvas(image, config.maxImageSide);
+      currentFileName = file.name.replace(/\.[^.]+$/, "").replace(/[^a-z0-9-_]+/gi, "-") || config.fileNamePrefix;
+      $("fileMeta").textContent = `${file.name} · ${source.width} × ${source.height} px`;
+      generateButton.disabled = false;
+      $("status").textContent = i18n.t("statusReady");
+      generateGuides();
+    }).catch(error => {
+      $("fileMeta").textContent = i18n.t(error.message === "INVALID_FILE_TYPE" ? "errorType" : "errorOpen");
     });
   }
-  generateBtn.addEventListener("click",generate);
-  function show(view){
-    active=view;
-    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===view));
-    if(!outputs[view])return;
-    preview.width=outputs[view].width;preview.height=outputs[view].height;
-    preview.getContext("2d").clearRect(0,0,preview.width,preview.height);
-    preview.getContext("2d").drawImage(outputs[view],0,0);
-    $("captionTitle").textContent=labels[view];$("dimensions").textContent=`${preview.width} × ${preview.height} px`;
-    $("description").textContent=descriptions[view];downloadBtn.disabled=false;
-  }
-  document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>show(t.dataset.view)));
-  downloadBtn.addEventListener("click",()=>{
-    if(!outputs[active])return;
-    const a=document.createElement("a");a.href=outputs[active].toDataURL("image/png");a.download=`${fileName}-${active}.png`;a.click();
+
+  // Permet tant seleccionar un fitxer com arrossegar-lo a la zona.
+  fileInput.addEventListener("change", event => {
+    if (event.target.files[0]) acceptFile(event.target.files[0]);
   });
-  updateRangeLabels();
+  ["dragenter", "dragover"].forEach(type => dropZone.addEventListener(type, event => {
+    event.preventDefault(); dropZone.classList.add("dragging");
+  }));
+  ["dragleave", "drop"].forEach(type => dropZone.addEventListener(type, event => {
+    event.preventDefault(); dropZone.classList.remove("dragging");
+  }));
+  dropZone.addEventListener("drop", event => {
+    const file = event.dataTransfer.files[0];
+    if (file) acceptFile(file);
+  });
+
+  function generateGuides() {
+    if (!source) return;
+    generateButton.disabled = true;
+    $("status").textContent = i18n.t("statusWorking");
+
+    // Deixa que el navegador pinte l'estat "Generant..." abans de calcular.
+    requestAnimationFrame(() => {
+      try {
+        const d = Number(detail.value), c = Number(contrast.value), style = styleSelect.value;
+        outputs = {
+          lines: AquarellaLines(source, d, c),
+          values: AquarellaSketch(source, d, c),
+          watercolor: AquarellaWatercolor(source, d, c, style)
+        };
+        $("status").textContent = i18n.t("statusDone");
+        emptyState.hidden = true;
+        preview.hidden = false;
+        $("previewCaption").hidden = false;
+        showView(activeView);
+      } catch (error) {
+        $("status").textContent = i18n.t("statusError");
+        console.error("Aquarel·la Guide:", error);
+      } finally {
+        generateButton.disabled = false;
+      }
+    });
+  }
+
+  function showView(view) {
+    activeView = view;
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.classList.toggle("active", tab.dataset.view === view);
+    });
+    const output = outputs[view];
+    if (!output) return;
+
+    preview.width = output.width;
+    preview.height = output.height;
+    preview.getContext("2d").drawImage(output, 0, 0);
+    $("captionTitle").textContent = view === "watercolor"
+      ? i18n.t(styleSelect.value === "natural" ? "naturalGuide" : "simpleGuide")
+      : i18n.t(viewText[view].title);
+    $("description").textContent = i18n.t(viewText[view].description);
+    $("dimensions").textContent = `${output.width} × ${output.height} px`;
+    downloadButton.disabled = false;
+  }
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => showView(tab.dataset.view));
+  });
+
+  // Descarrega la guia seleccionada com a imatge PNG.
+  downloadButton.addEventListener("click", () => {
+    const output = outputs[activeView];
+    if (!output) return;
+    const a = document.createElement("a");
+    a.href = output.toDataURL("image/png");
+    a.download = `${currentFileName}-${i18n.t(viewText[activeView].filename)}.png`;
+    a.click();
+  });
+
+  // Controls que obliguen a regenerar els resultats.
+  generateButton.addEventListener("click", generateGuides);
+  styleSelect.addEventListener("change", () => { updateStyleDescription(); if (source) generateGuides(); });
+  detail.addEventListener("input", updateRangeLabels);
+  contrast.addEventListener("input", updateRangeLabels);
+
+  // Selector d'idioma: tradueix la interfície sense recarregar la pàgina.
+  $("languageSelect").addEventListener("change", event => {
+    i18n.setLanguage(event.target.value);
+    updateDynamicTexts();
+    if (!source) $("status").textContent = i18n.t("waiting");
+  });
+
+  // Ajuda modal: obrir, tancar i tancar amb Escape.
+  const helpModal = $("helpModal");
+  function closeHelp() { helpModal.hidden = true; $("helpBtn").focus(); }
+  $("helpBtn").addEventListener("click", () => { helpModal.hidden = false; $("closeHelp").focus(); });
+  $("closeHelp").addEventListener("click", closeHelp);
+  $("doneHelp").addEventListener("click", closeHelp);
+  helpModal.addEventListener("click", event => { if (event.target === helpModal) closeHelp(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !helpModal.hidden) closeHelp(); });
+
+  // Marca i idioma inicials, definits a js/config.js.
+  $("brandName").textContent = config.brandName;
+  $("brandMark").textContent = config.brandMark;
+  $("footerBrand").textContent = config.brandName.toLocaleUpperCase();
+  $("languageSelect").value = config.defaultLanguage;
+  i18n.setLanguage(config.defaultLanguage);
+  updateDynamicTexts();
 })();
