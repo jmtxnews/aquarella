@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guia d’aquarel·la</title>
+  <link id="favicon" rel="icon">
+  <link id="fonts" rel="stylesheet">
+  <link rel="stylesheet" href="css/estil.css">
+</head>
+<body>
+  <header>
+    <img id="logo" alt="">
+    <h1 data-t="titol"></h1>
+    <select id="idioma" aria-label="Idioma"><option value="ca">Català</option><option value="es">Castellano</option><option value="en">English</option></select>
+    <button id="obri" data-t="ajuda"></button>
+  </header>
+  <main>
+    <p id="estat" data-t="intro" role="status"></p>
+    <div class="controls">
+      <label class="boto"><span data-t="foto"></span><input id="fitxer" type="file" accept="image/*"></label>
+      <label><span data-t="estil"></span> <select id="estil"><option value="simple" data-t="simple"></option><option value="natural" data-t="natural" selected></option></select></label>
+      <label><span data-t="detall"></span> <input id="detall" type="range" min="1" max="12" value="7"></label>
+      <label><input id="quadricula" type="checkbox"> <span data-t="quadricula"></span></label>
+    </div>
+    <section id="resultat" hidden>
+      <nav id="pestanyes"></nav>
+      <p id="consell"></p>
+      <div id="mostres"></div>
+      <canvas id="llenc"></canvas>
+      <div class="controls"><button id="descarrega" data-t="descarrega"></button><button id="imprimix" data-t="imprimix"></button></div>
+    </section>
+  </main>
+  <dialog id="ajuda">
+    <h2 data-t="ajuda"></h2>
+    <p data-t="text"></p>
+    <form method="dialog"><button data-t="tanca"></button></form>
+  </dialog>
+  <script src="config.js"></script>
+  <script src="textos.js"></script>
+  <script src="js/filtres.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

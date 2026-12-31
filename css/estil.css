@@ -1,0 +1,20 @@
+/* Els colors i les fonts es canvien en config.js */
+body { margin:0; background:var(--fons); color:var(--tinta); font:1.1rem/1.5 var(--text), sans-serif; }
+header { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; padding:1rem; border-bottom:4px solid var(--accent); }
+h1, h2 { font-family:var(--titols), serif; margin:0; }
+h1 { margin-right:auto; font-size:1.6rem; }
+#logo { width:44px; height:44px; }
+main { max-width:900px; margin:auto; padding:1rem; }
+.controls, nav, #mostres { display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; align-items:center; margin:.8rem 0; }
+nav { gap:.3rem; }
+button, select, .boto { font:inherit; color:var(--tinta); background:var(--paper); border:1px solid var(--tinta); border-radius:6px; padding:.35rem .8rem; cursor:pointer; }
+button[aria-pressed="true"], .boto { background:var(--tinta); color:var(--paper); }
+.boto input { position:absolute; opacity:0; width:1px; }
+.boto:focus-within { outline:3px solid var(--accent); }
+#mostres span { width:2.4rem; height:2.4rem; border-radius:50% 45% 55% 48%; border:1px solid #0002; }
+canvas { display:block; max-width:100%; max-height:75vh; margin:auto; background:var(--paper); }
+dialog { max-width:32rem; border:2px solid var(--tinta); border-radius:8px; }
+@media print {
+  header, .controls, nav, #estat, #mostres, dialog { display:none; }
+  canvas { max-height:90vh; }
+}
