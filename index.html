@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f0e7">
+  <title>Aquarel·la Guide — del referent a la pintura</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Aquarel·la Guide, inici">
+      <span class="brand-mark">a.</span>
+      <span><strong>Aquarel·la Guide</strong><small>El teu estudi de pintura</small></span>
+    </a>
+    <span class="privacy"><span class="privacy-dot"></span> Les teues fotos no ixen del dispositiu</span>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">DEL REFERENT A LA PINTURA</p>
+      <h1>Una guia tranquil·la<br><em>per a pintar a mà.</em></h1>
+      <p class="lead">Puja una fotografia i transforma-la en tres guies: línies, valors tonals i una proposta d’aquarel·la.</p>
+    </section>
+
+    <section class="workspace">
+      <aside class="sidebar">
+        <div class="section-heading"><span class="step-number">01</span><h2>La teua fotografia</h2></div>
+        <label class="upload" for="fileInput" id="dropZone">
+          <span class="upload-icon">↥</span>
+          <strong>Tria una fotografia</strong>
+          <span>o arrossega-la ací</span>
+          <small>JPG, PNG o WEBP · processament local</small>
+          <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <div class="file-meta" id="fileMeta" aria-live="polite">Encara no has seleccionat cap imatge.</div>
+
+        <div class="section-heading controls-heading"><span class="step-number">02</span><h2>Ajusta les guies</h2></div>
+        <label class="control-label" for="detail">Nivell de detall <output id="detailValue">Equilibrat</output></label>
+        <input id="detail" type="range" min="1" max="5" value="3">
+        <div class="range-hints"><span>Senzill</span><span>Detallat</span></div>
+
+        <label class="control-label" for="contrast">Contrast de les ombres <output id="contrastValue">Mitjà</output></label>
+        <input id="contrast" type="range" min="1" max="5" value="3">
+        <div class="range-hints"><span>Suau</span><span>Marcat</span></div>
+
+        <button id="generateBtn" class="primary" disabled>Genera les tres guies <span>→</span></button>
+        <p class="hint">Consell: les fotografies amb llum clara i formes ben definides solen donar millors guies.</p>
+      </aside>
+
+      <section class="results">
+        <div class="results-top">
+          <div><p class="eyebrow">EL TEU PROCÉS</p><h2>Les tres guies</h2></div>
+          <span class="status" id="status">A l’espera de fotografia</span>
+        </div>
+
+        <nav class="tabs" aria-label="Tipus de guia">
+          <button class="tab active" data-view="lines"><span>01</span> Línies</button>
+          <button class="tab" data-view="values"><span>02</span> Esbós tonal</button>
+          <button class="tab" data-view="watercolor"><span>03</span> Aquarel·la</button>
+        </nav>
+
+        <div class="preview-wrap">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-art">✳</div>
+            <h3>El teu paper en blanc</h3>
+            <p>Quan carregues una fotografia, les tres interpretacions apareixeran ací.</p>
+          </div>
+          <canvas id="preview" hidden aria-label="Previsualització de la guia seleccionada"></canvas>
+          <div class="preview-caption" id="previewCaption" hidden>
+            <span id="captionTitle">Línies principals</span>
+            <span id="dimensions"></span>
+          </div>
+        </div>
+
+        <div class="result-footer">
+          <p id="description">Comença triant una fotografia per a crear les guies.</p>
+          <button id="downloadBtn" class="secondary" disabled>↓ Descarrega PNG</button>
+        </div>
+      </section>
+    </section>
+    <footer><span>AQUAREL·LA GUIDE</span><span>Fet per a mirar, dibuixar i pintar amb calma.</span></footer>
+  </main>
+  <script src="js/image-loader.js"></script>
+  <script src="js/line-extraction.js"></script>
+  <script src="js/sketch-generator.js"></script>
+  <script src="js/watercolor-generator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
