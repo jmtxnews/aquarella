@@ -52,7 +52,7 @@ function processa() {
       const eixida = new ImageData(w, h);
       linies.forEach((l, i) => {
         const p = i*4, ombra = esbos ? 255 - (255 - llum(foto.data[p], foto.data[p+1], foto.data[p+2]))*0.45 : 255;
-        const v = l ? 60 : ombra;
+        const v = ombra - (ombra - 55)*l;   // l = força del llapis
         eixida.data.set([v,v,v,255], p);
       });
       return eixida;
